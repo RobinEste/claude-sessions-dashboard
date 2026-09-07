@@ -13,6 +13,7 @@ from lib.export import (
     export_project_markdown,
     export_session_json,
     export_session_markdown,
+    export_session_recall_markdown,
 )
 from lib.models import Session, SessionStatus, TaskStatus
 
@@ -179,6 +180,16 @@ class TestExportSessionMarkdown:
         assert "## Decisions" in md
         assert "- Use JSON" in md
 
+    def test_risks_section(self):
+        md = export_session_markdown(_make_session(risks=["DNS niet getest", "Rollback ontbreekt"]))
+        assert "## Risks" in md
+        assert "- DNS niet getest" in md
+
+    def test_recall_markdown_risks_section(self):
+        md = export_session_recall_markdown(_make_session(risks=["Rollback ontbreekt"]))
+        assert "## Risks" in md
+        assert "- Rollback ontbreekt" in md
+
     def test_commits_section(self):
         session = _make_session(commits=[
             {"sha": "abc1234567890", "message": "feat: add export"},
@@ -206,6 +217,7 @@ class TestExportSessionMarkdown:
         md = export_session_markdown(session)
         assert "## Tasks" not in md
         assert "## Decisions" not in md
+        assert "## Risks" not in md
         assert "## Commits" not in md
         assert "## Events" not in md
         assert "## Next steps" not in md

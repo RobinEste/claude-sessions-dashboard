@@ -178,6 +178,14 @@ class TestAppendCommands:
         ))
         assert "Use JSON" in result["decisions"]
 
+    def test_add_risk(self, session_id):
+        result = _dispatch(ns(
+            command="add-risk",
+            session_id=session_id,
+            risk="Rollback niet getest",
+        ))
+        assert "Rollback niet getest" in result["risks"]
+
     def test_request_action(self, session_id):
         result = _dispatch(ns(
             command="request-action",

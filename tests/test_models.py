@@ -100,6 +100,7 @@ class TestSession:
         assert s.files_changed == []
         assert s.commits == []
         assert s.decisions == []
+        assert s.risks == []
         assert s.open_questions == []
         assert s.next_steps == []
         assert s.tasks == []

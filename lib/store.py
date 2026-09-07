@@ -38,6 +38,7 @@ from .validation import (
     MAX_OUTCOME,
     MAX_PROJECT_NAME,
     MAX_REASON,
+    MAX_RISK,
     MAX_ROADMAP_REF,
     MAX_TASK_SUBJECT,
     MAX_WORKTREE_ROOT,
@@ -283,13 +284,14 @@ def _session_from_dict(data: dict) -> Session:
         files_changed=data.get("files_changed", []),
         commits=data.get("commits", []),
         decisions=data.get("decisions", []),
+        risks=data.get("risks", []),
         open_questions=data.get("open_questions", []),
         next_steps=data.get("next_steps", []),
         tasks=data.get("tasks", []),
     )
 
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 def _migrate_session_data(data: dict) -> dict:
@@ -304,6 +306,9 @@ def _migrate_session_data(data: dict) -> dict:
     if version < 4:
         # v3 → v4: add claude_session_id field
         data.setdefault("claude_session_id", None)
+    if version < 5:
+        # v4 → v5: add risks field
+        data.setdefault("risks", [])
     if version < SCHEMA_VERSION:
         data["schema_version"] = SCHEMA_VERSION
     return data
@@ -508,6 +513,21 @@ def add_decision(session_id: str, decision: str) -> Session | None:
 
         if decision not in session.decisions:
             session.decisions.append(decision)
+        session.last_heartbeat = _now_iso()
+        _save_session(session)
+        return session
+
+
+def add_risk(session_id: str, risk: str) -> Session | None:
+    """Append a risk/blocker to the session. Deduplicates on text."""
+    risk = validate_string_length(risk, "risk", MAX_RISK)
+    with _session_lock(session_id):
+        session = get_session(session_id)
+        if not session:
+            return None
+
+        if risk not in session.risks:
+            session.risks.append(risk)
         session.last_heartbeat = _now_iso()
         _save_session(session)
         return session
@@ -1247,6 +1267,7 @@ def _session_to_overview_dict(session: Session, **extra) -> dict:
         "worktree_root": session.worktree_root,
         "files_changed": session.files_changed,
         "decisions": session.decisions,
+        "risks": session.risks,
         "open_questions": session.open_questions,
         "commits": session.commits,
         "next_steps": session.next_steps,

@@ -103,6 +103,10 @@ def main() -> None:
     p.add_argument("session_id")
     p.add_argument("--decision", required=True, help="Decision text")
 
+    p = sub.add_parser("add-risk", help="Add a risk/blocker to a session")
+    p.add_argument("session_id")
+    p.add_argument("--risk", required=True, help="Risk text")
+
     p = sub.add_parser("capture-commits", help="Capture git commits since session start")
     p.add_argument("session_id")
     p.add_argument("--repo-path", required=True, help="Path to git repository")
@@ -311,6 +315,10 @@ def _dispatch(args: argparse.Namespace) -> dict | list:
 
     if cmd == "add-decision":
         session = store.add_decision(args.session_id, args.decision)
+        return asdict(session) if session else {"error": "Session not found"}
+
+    if cmd == "add-risk":
+        session = store.add_risk(args.session_id, args.risk)
         return asdict(session) if session else {"error": "Session not found"}
 
     if cmd == "capture-commits":

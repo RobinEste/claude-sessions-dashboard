@@ -301,6 +301,12 @@
     margin-right: 4px;
   }
 
+  .detail-list.risks li::before {
+    content: '⚠ ';
+    color: var(--accent-orange);
+    margin-right: 4px;
+  }
+
   .detail-list.questions li::before {
     content: '? ';
     color: var(--accent-orange);
@@ -1232,6 +1238,19 @@ function renderDetailView() {
     html += '<ul class="detail-list decisions">';
     for (const d of decisions) {
       html += '<li>' + esc(d) + '</li>';
+    }
+    html += '</ul>';
+    html += '</div>';
+  }
+
+  // Risks
+  const risks = s.risks || [];
+  if (risks.length > 0) {
+    html += '<div class="detail-panel">';
+    html += '<div class="detail-label">Risks (' + risks.length + ')</div>';
+    html += '<ul class="detail-list risks">';
+    for (const r of risks) {
+      html += '<li>' + esc(r) + '</li>';
     }
     html += '</ul>';
     html += '</div>';

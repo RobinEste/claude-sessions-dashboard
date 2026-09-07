@@ -53,6 +53,7 @@ class Session:
     files_changed: list[str] = field(default_factory=list)
     commits: list[dict] = field(default_factory=list)
     decisions: list[str] = field(default_factory=list)
+    risks: list[str] = field(default_factory=list)
     open_questions: list[str] = field(default_factory=list)
     next_steps: list[str] = field(default_factory=list)
     tasks: list[dict] = field(default_factory=list)

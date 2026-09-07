@@ -144,6 +144,27 @@ class TestSchemaVersioning:
         assert s is not None
         assert s.worktree_root is None
 
+    def test_v4_session_migrated_to_v5(self):
+        """A v4 session (no risks) gains the field as [] on read."""
+        sid = "sess_20260101T0000_ca5e"
+        path = store.SESSIONS_DIR / f"{sid}.json"
+        v4_data = {
+            "session_id": sid,
+            "project_slug": "proj",
+            "status": "active",
+            "intent": "v4 session",
+            "started_at": "2026-01-01T00:00:00+00:00",
+            "last_heartbeat": "2026-01-01T00:00:00+00:00",
+            "tasks": [],
+            "schema_version": 4,
+        }
+        with open(path, "w") as f:
+            json.dump(v4_data, f)
+
+        s = store.get_session(sid)
+        assert s is not None
+        assert s.risks == []
+
 
 # ---------------------------------------------------------------------------
 # Session CRUD
@@ -289,6 +310,18 @@ class TestAppendOperations:
         store.add_decision(session_id, "Decision A")
         s = store.add_decision(session_id, "Decision A")
         assert s.decisions.count("Decision A") == 1
+
+    def test_add_risk(self, session_id):
+        s = store.add_risk(session_id, "DNS-migratie niet getest")
+        assert "DNS-migratie niet getest" in s.risks
+
+    def test_add_risk_deduplicates(self, session_id):
+        store.add_risk(session_id, "Risk A")
+        s = store.add_risk(session_id, "Risk A")
+        assert s.risks.count("Risk A") == 1
+
+    def test_add_risk_session_not_found(self):
+        assert store.add_risk("sess_20200101T0000_dead", "geen sessie") is None
 
     def test_request_and_clear_action(self, session_id):
         s = store.request_action(session_id, "Need approval")

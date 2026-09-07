@@ -141,6 +141,14 @@ def export_session_markdown(
             lines.append(f"- {decision}")
         lines.append("")
 
+    # Risks
+    if session.risks:
+        lines.append(f"{hsub} Risks")
+        lines.append("")
+        for risk in session.risks:
+            lines.append(f"- {risk}")
+        lines.append("")
+
     # Commits
     if session.commits:
         lines.append(f"{hsub} Commits")
@@ -258,6 +266,14 @@ def export_session_recall_markdown(
         lines.append("")
         for decision in session.decisions:
             lines.append(f"- {decision}")
+        lines.append("")
+
+    # Risks
+    if session.risks:
+        lines.append("## Risks")
+        lines.append("")
+        for risk in session.risks:
+            lines.append(f"- {risk}")
         lines.append("")
 
     # Commits
