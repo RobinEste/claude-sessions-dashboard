@@ -512,6 +512,22 @@ class TestStaleDetection:
         assert s.status == SessionStatus.COMPLETED
         assert "stale" in s.outcome.lower()
 
+    def test_cleanup_stale_ends_at_last_heartbeat(self):
+        """A stale session ends when it went quiet, not when cleanup ran.
+
+        Otherwise every cleaned session looks "ended today" to day-based
+        reports, and the real last activity is lost.
+        """
+        store.register_project("Test", "/tmp/test")
+        sid = self._make_stale_session(hours_ago=48)
+        before = store.get_session(sid).last_heartbeat
+
+        store.cleanup_stale_sessions(threshold_hours=24)
+
+        s = store.get_session(sid)
+        assert s.ended_at == before
+        assert s.last_heartbeat == before
+
     def test_cleanup_skips_recently_heartbeated(self):
         store.register_project("Test", "/tmp/test")
         store.create_session(project_slug="test", intent="Fresh")

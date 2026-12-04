@@ -1,0 +1,45 @@
+{
+  "review_id": "review-2026-12-04-2cfcb8",
+  "repo": "RobinEste/claude-sessions-dashboard",
+  "branch": "fix/stale-ended-at-heartbeat",
+  "commit_sha": "86b15e9",
+  "filtered_findings": [
+    {
+      "id": "CON-001",
+      "file": "docs/solutions/database/SOL-2026-006-last-heartbeat-sync-cleanup.md",
+      "line_start": 13,
+      "line_end": 37,
+      "severity": "low",
+      "confidence": 0.85,
+      "category": "documentation",
+      "source_agent": "convention-checker",
+      "title": "Werk SOL-2026-006 bij: de voorgeschreven fix-vorm is door deze PR vervangen",
+      "body": "SOL-2026-006 schrijft als oplossing (r.14) en codevoorbeeld 'Na (fix)' (r.33-36) voor dat cleanup_stale_sessions `ended = _now_iso()` zet en `fresh.last_heartbeat = ended  # Sync met ended_at` doet. Deze PR draait die vorm om: `fresh.ended_at = fresh.last_heartbeat`, last_heartbeat blijft staan (lib/store.py r.937-941). Het patroon van SOL-006 (gerelateerde timestamps consistent) blijft gelden, want ended_at == last_heartbeat; alleen de concrete fix en het codevoorbeeld zijn verouderd. SOL-2026-005 (r.46-47) toont dezelfde oude regels als bijzaak. Concreet scenario: solution docs worden als context aan /review-agents meegegeven (zoals in deze review). Een latere wijziging aan cleanup_stale_sessions wordt dan getoetst aan SOL-006, waarna een agent of ontwikkelaar `last_heartbeat = now` als 'ontbrekende sync' terugzet en de /daily-end-telfout terugkomt. De diff raakt docs/solutions/ niet.",
+      "suggestion": "SOL-2026-006, sectie 'Na (fix)':\n```python\nfresh.status = SessionStatus.COMPLETED\nfresh.ended_at = fresh.last_heartbeat  # End at last sign of life, not cleanup time\nfresh.outcome = \"Automatisch afgesloten (stale — geen heartbeat)\"\n_save_session(fresh)\n```\nplus onder 'Oplossing' een notitie (2026-12-04): ended_at volgt last_heartbeat in plaats van beide op cleanup-tijd te zetten, zodat dag-rapportage (ended_at == vandaag) opgeruimde sessies niet als vandaag afgerond telt; de invariant ended_at == last_heartbeat blijft. Pas eventueel ook SOL-2026-005 r.46-47 aan.",
+      "requires_human_review": false,
+      "filter_score": 7,
+      "filter_rationale": "Evidence zelf gecontroleerd: SOL-006 r.14 en r.33-36 schrijven nog `last_heartbeat = ended` voor; SOL-005 r.46-47 idem; diff bevat geen docs/solutions-wijziging. Score: auteur zou fixen (+3, kleinste complete wijziging laat geraakte artefacten meegaan), concreet regressiescenario via SOL-docs als review-context (+2, deze review kreeg SOL-006 zelf mee), drift direct veroorzaakt door de diff (+1, bestand zelf niet in de diff, daarom half gewogen), fix actionable (+1). Geen meetbare runtime-impact. Geen hard exclusion: gaat niet over ontbrekende docstrings maar over een kennisdocument dat het tegenovergestelde voorschrijft van de nieuwe code.",
+      "solution_ref": "SOL-2026-006",
+      "resolved": false,
+      "claim_type": "absence_claim",
+      "verification": {
+        "status": "verified",
+        "evidence": "docs/solutions/database/SOL-2026-006-last-heartbeat-sync-cleanup.md:14,33-36 — schrijft `fresh.last_heartbeat = ended` voor; SOL-2026-005:46-47 idem (door filter gespotcheckt)"
+      }
+    }
+  ],
+  "filter_stats": {
+    "received": 1,
+    "hard_excluded": 0,
+    "duplicates_merged": 0,
+    "confidence_filtered": 0,
+    "confidence_downranked": 0,
+    "score_filtered": 0,
+    "unverified_downranked": 0,
+    "max_capped": 0,
+    "final_count": 1
+  },
+  "verdict": "approve",
+  "verdict_rationale": "Enkele suggesties, geen blokkerende issues: alleen een LOW documentatie-drift (SOL-2026-006 toont de oude fix-vorm). 8 van 9 agents leverden geen bevindingen; de codewijziging zelf (3 regels in lib/store.py plus regressietest) gaf geen logic-, data-integrity- of security-bevindingen. false_positives.ndjson bestaat niet; FP-stap overgeslagen.",
+  "risk_score": 1
+}

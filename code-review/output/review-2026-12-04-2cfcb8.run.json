@@ -1,0 +1,50 @@
+{
+  "review_id": "review-2026-12-04-2cfcb8",
+  "repo": "RobinEste/claude-sessions-dashboard",
+  "branch": "fix/stale-ended-at-heartbeat",
+  "commit_sha": "86b15e9",
+  "trigger": "manual",
+  "started_at": "2026-12-04T17:26:52Z",
+  "ended_at": "2026-12-04T17:30:59Z",
+  "agents_used": [
+    "security-sentinel",
+    "avg-privacy-guardian",
+    "logic-correctness",
+    "async-data-integrity",
+    "convention-checker",
+    "duplication-checker",
+    "python-specialist",
+    "dead-code-detector",
+    "performance-reviewer"
+  ],
+  "gates": {
+    "lint": "skipped",
+    "types": "skipped",
+    "tests": "skipped",
+    "security": "pass",
+    "contract": "skipped",
+    "performance": "skipped",
+    "smoke": "skipped",
+    "dast": "skipped",
+    "sbom": "skipped"
+  },
+  "stats": {
+    "findings_total": 1,
+    "findings_by_severity": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 1
+    },
+    "false_positive_rate": 0.0,
+    "regression_pass_rate": 0.0,
+    "risk_score": 1
+  },
+  "verdict": "pass",
+  "verdict_reason": "Enkele suggesties, geen blokkerende issues: alleen een LOW documentatie-drift (SOL-2026-006 toont de oude fix-vorm). 8 van 9 agents leverden geen bevindingen; de codewijziging zelf (3 regels in lib/store.py plus regressietest) gaf geen logic-, data-integrity- of security-bevindingen. false_positives.ndjson bestaat niet; FP-stap overgeslagen.",
+  "artifacts": {
+    "findings_ndjson": "code-review/output/review-2026-12-04-2cfcb8.ndjson",
+    "run_json": "code-review/output/review-2026-12-04-2cfcb8.run.json",
+    "summary_md": "code-review/output/review-2026-12-04-2cfcb8.md"
+  }
+}
