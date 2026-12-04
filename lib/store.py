@@ -934,10 +934,11 @@ def cleanup_stale_sessions(threshold_hours: int | None = None) -> list[Session]:
                 if (current_now - hb).total_seconds() / 3600 <= threshold_hours:
                     continue
 
-                ended = _now_iso()
+                # End at the last sign of life, not at cleanup time: day-based
+                # reports (ended_at == today) would otherwise count every
+                # cleaned session as ended today, and the real end is lost.
                 fresh.status = SessionStatus.COMPLETED
-                fresh.ended_at = ended
-                fresh.last_heartbeat = ended
+                fresh.ended_at = fresh.last_heartbeat
                 fresh.outcome = "Automatisch afgesloten (stale — geen heartbeat)"
                 _save_session(fresh)
             affected_projects.add(fresh.project_slug)

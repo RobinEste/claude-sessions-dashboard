@@ -13,6 +13,8 @@ Alle reguliere write-operaties (`heartbeat`, `add_event`, `add_commit`, etc.) up
 ## Oplossing
 In de cleanup-functie wordt nu `fresh.last_heartbeat = ended` gezet op hetzelfde moment als `fresh.ended_at = ended`, zodat beide timestamps consistent zijn.
 
+**Herzien 2026-12-04:** de sync loopt nu andersom. `ended_at` krijgt de waarde van `last_heartbeat` en `last_heartbeat` blijft staan. Met `ended_at = now` telde `/daily-end` (filter `ended_at` == vandaag) elke opgeruimde sessie als vandaag afgerond, en ging de echte laatste activiteit verloren. De invariant `ended_at == last_heartbeat` blijft gelden; zet `last_heartbeat` bij cleanup dus niet terug op nu.
+
 ## Patroon
 **Bij het afsluiten of muteren van een record: synchroniseer alle gerelateerde timestamps.** Wanneer een entiteit meerdere tijdgerelateerde velden heeft, moeten ze allemaal consistent bijgewerkt worden. Zoek bij reviews naar write-paden die sommige timestamps wel en andere niet bijwerken.
 
@@ -30,10 +32,8 @@ _save_session(session)
 
 ### Na (fix)
 ```python
-ended = _now_iso()
 fresh.status = SessionStatus.COMPLETED
-fresh.ended_at = ended
-fresh.last_heartbeat = ended  # Sync met ended_at
+fresh.ended_at = fresh.last_heartbeat  # End at last sign of life, not cleanup time
 fresh.outcome = "Automatisch afgesloten (stale — geen heartbeat)"
 _save_session(fresh)
 ```

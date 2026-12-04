@@ -11,6 +11,7 @@ Format gebaseerd op [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/).
 - System-reminder-strip uit user-turns in de JSONL-reader: `<system-reminder>…</system-reminder>`-blokken worden uit user-content verwijderd (harness-ruis), echte prompt blijft behouden. +1 test.
 
 ### Gefixt
+- `cleanup_stale_sessions()` sluit een stille sessie af op zijn laatste heartbeat, niet op het moment van opruimen (2026-12-04). Eerder kregen alle opgeruimde sessies `ended_at` = nu, zodat `/daily-end` (filter `ended_at` == vandaag) ze allemaal als vandaag afgerond telde en de echte laatste activiteit verloren ging. +1 test.
 - `test_list_sessions` / `test_list_sessions_with_filter` ontbraken `since=None` in de `ns()`-helper (AttributeError sinds commit `79d553f`), en een te lange regel in de list-sessions-handler is gewrapt. `test_cli` weer groen.
 
 > **Bekend issue:** 6 `test_search`-failures (search-ranking) bestaan sinds `79d553f` — getrackt als #3.
